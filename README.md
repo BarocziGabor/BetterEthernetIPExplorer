@@ -41,7 +41,7 @@ A ROBOGUIDE virtual controller with the EtherNet/IP option also worked for the a
 - `data/profile.json` is created on first use and is git-ignored: it holds your device IPs and names.
 - `decoders/fanuc_*.json` are examples for a FANUC R-30iA assembly pair (102 / 152); edit or delete them.
 - Built on [cpppo](https://github.com/pjkundert/cpppo) for CIP explicit messaging and [FastAPI](https://fastapi.tiangolo.com/).
-- No license file yet: add one before others reuse the code.
+- Licensed under the [MIT License](LICENSE).
 
 ## Layers (build from the bottom)
 | Module | Role |
