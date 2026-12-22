@@ -17,3 +17,6 @@ data/test_profile.json
 .vscode/
 .idea/
 *.log
+build/
+dist/
+*.spec

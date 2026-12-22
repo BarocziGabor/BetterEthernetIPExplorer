@@ -37,6 +37,16 @@ python mock_server/mock_fanuc.py --run
 ```
 A ROBOGUIDE virtual controller with the EtherNet/IP option also worked for the author (connect to the PC's own address).
 
+## Windows exe (no Python needed)
+```
+pip install -r requirements.txt -r requirements-build.txt
+python build_exe.py               # -> dist/EthernetIPExplorer.exe (about 16 MB, one file)
+```
+The exe takes the same options as `run_explorer.py` (`EthernetIPExplorer.exe --port 8800 --no-browser --profile my.json`,
+`--help` lists them). It is a console program so you can see the log. Your own `decoders/` folder and `data/profile.json`
+are created next to the exe (the example decoders are copied in on the first run); `--decoders` and `--profile` change that.
+Windows may ask once to allow network access, and unsigned exes can trigger SmartScreen or antivirus warnings.
+
 ## Notes
 - `data/profile.json` is created on first use and is git-ignored: it holds your device IPs and names.
 - `decoders/fanuc_*.json` are examples for a FANUC R-30iA assembly pair (102 / 152); edit or delete them.

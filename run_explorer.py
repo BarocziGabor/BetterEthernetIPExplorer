@@ -1,24 +1,27 @@
 #!/usr/bin/env python3
 """EtherNet/IP Explorer: read-only CIP object browser in your web browser (cpppo + FastAPI)."""
 import argparse
+import shutil
 import sys
 import threading
 import webbrowser
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
+FROZEN = getattr(sys, "frozen", False)                    # running as the PyInstaller exe
+RES = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))   # bundled files: web/, built-in decoders
+HERE = Path(sys.executable).resolve().parent if FROZEN else RES        # where YOUR files live: decoders/, data/
+sys.path.insert(0, str(RES))
 
 DESCRIPTION = """\
 Starts a local web server and opens the explorer UI. Connect to a device (IP), browse
 Class > Instance > Attribute, and view each attribute raw or through a decoder.
-Read-only: it sends only Get_Attribute_Single / Get_Attributes_All / ListIdentity.
+Reads by default; writes (Set_Attribute_Single) only after you tick Allow writes in the UI.
 Custom decoders: JSON or Python files in the decoders folder (see decoders/).
 """
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(prog="run_explorer.py", description=DESCRIPTION,
+    p = argparse.ArgumentParser(prog=Path(sys.argv[0]).name, description=DESCRIPTION,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--port", type=int, default=8765, help="web UI port (default: 8765)")
     p.add_argument("--bind", default="127.0.0.1", help="web UI bind address (default: 127.0.0.1, local only)")
@@ -32,8 +35,11 @@ def main(argv: list[str] | None = None) -> int:
     from eipx.api import create_app
     from eipx.service import ExplorerService
 
-    service = ExplorerService(HERE / "eipx" / "builtin_decoders", Path(a.decoders), Path(a.profile))
-    app = create_app(service, HERE / "web")
+    decoders = Path(a.decoders)
+    if FROZEN and not decoders.exists() and (RES / "decoders").is_dir():
+        shutil.copytree(RES / "decoders", decoders)          # first run of the exe: start with the example decoders
+    service = ExplorerService(RES / "eipx" / "builtin_decoders", decoders, Path(a.profile))
+    app = create_app(service, RES / "web")
     url = f"http://{a.bind}:{a.port}/"
     if not a.no_browser:
         threading.Timer(1.0, lambda: webbrowser.open(url)).start()
