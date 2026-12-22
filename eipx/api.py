@@ -27,6 +27,10 @@ class DiscoverBody(BaseModel):
     timeout: float = 1.0
 
 
+class SafeBody(BaseModel):
+    enabled: bool
+
+
 class WritesBody(BaseModel):
     host: str
     enabled: bool
@@ -107,6 +111,10 @@ def create_app(service: ExplorerService, web_dir: Path) -> FastAPI:
     @app.post("/api/connect")
     def connect(b: ConnectBody):
         return service.connect(b.host, b.port, b.timeout)
+
+    @app.post("/api/safe")
+    def safe(b: SafeBody):
+        return service.set_safe(b.enabled)
 
     @app.post("/api/disconnect")
     def disconnect(b: HostBody):

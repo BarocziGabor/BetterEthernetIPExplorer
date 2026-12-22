@@ -55,7 +55,8 @@ class LogBuffer:
 
 
 class ExplorerService:
-    def __init__(self, builtin_decoders: Path, user_decoders: Path, profile_path: Path | None = None) -> None:
+    def __init__(self, builtin_decoders: Path, user_decoders: Path, profile_path: Path | None = None, safe: bool = False) -> None:
+        self.safe = safe            # safe mode: no class probing, no instance-0 / Get_Attributes_All reads, one request at a time
         self.user_decoders = user_decoders
         user_decoders.mkdir(parents=True, exist_ok=True)
         self.registry = Registry([builtin_decoders, user_decoders])
@@ -82,6 +83,7 @@ class ExplorerService:
             if host in self.sessions:
                 return self.state()
         c = CipClient(host, port, timeout, on_log=lambda lvl, msg: self.log.add(lvl, f"[{host}] {msg}"))
+        c.gentle = self.safe
         try:
             c.open()
             ident = c.identity()
@@ -109,8 +111,15 @@ class ExplorerService:
         self.log.add("warn" if enabled else "info", f"[{host}] " + ("WRITES ENABLED" if enabled else "writes disabled"))
         return self.state()
 
+    def set_safe(self, enabled: bool) -> dict:
+        self.safe = enabled
+        for s in self.sessions.values():
+            s.client.gentle = enabled
+        self.log.add("warn" if enabled else "info", "SAFE MODE " + ("ON: no class probing, no class-attribute (instance 0) or Get_Attributes_All reads, requests one at a time" if enabled else "off"))
+        return self.state()
+
     def state(self) -> dict:
-        return {"defaults": self.profile.ranges("", BUILTIN_RANGES),
+        return {"safe": self.safe, "defaults": self.profile.ranges("", BUILTIN_RANGES),
                 "devices": [{"host": s.host, "identity": s.identity.as_dict(), "writes_enabled": s.writes_enabled,
                              "name": self.profile.name(s.host, "device"),
                              "ranges": self.profile.ranges(s.host, BUILTIN_RANGES)} for s in self.sessions.values()]}
@@ -138,7 +147,7 @@ class ExplorerService:
     # ---- browsing ------------------------------------------------------------------
     def classes(self, host: str, probe: str = DEFAULT_CLASS_PROBE) -> dict:
         cands = self._ranges(probe)
-        classes, how = self._call(host, lambda c: browser.list_classes(c, probe))
+        classes, how = self._call(host, lambda c: browser.list_classes(c, probe, self.safe))
         self.log.add("info", f"[{host}] {len(classes)} classes via {how}")
         found = {str(c["class_id"]) for c in classes}
         for c in classes:
@@ -160,7 +169,7 @@ class ExplorerService:
 
     def attributes(self, host: str, class_id: int, instance: int, ranges: str = DEFAULT_ATTRIBUTES) -> dict:
         cands = self._ranges(ranges)
-        found = self._call(host, lambda c: browser.list_attributes(c, class_id, instance, cands))
+        found = self._call(host, lambda c: browser.list_attributes(c, class_id, instance, cands, self.safe))
         out = []
         for a in found:
             d = a.as_dict()
@@ -346,6 +355,8 @@ class ExplorerService:
         try:
             return fn(c)
         except CipError as e:
+            raise ServiceError(str(e)) from e
+        except ValueError as e:
             raise ServiceError(str(e)) from e
 
     @staticmethod

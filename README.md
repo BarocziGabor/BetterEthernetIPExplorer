@@ -63,6 +63,15 @@ Windows may ask once to allow network access, and unsigned exes can trigger Smar
 | `eipx/service.py` | `ExplorerService`: what the UI calls; no HTTP inside |
 | `eipx/api.py`, `web/` | FastAPI endpoints and the static UI |
 
+## Safe mode (fragile devices)
+Tick **Safe mode** in the toolbar (or start with `--safe`) for devices that crash on unusual requests. A ROBOGUIDE virtual
+controller did: reading class 4, instance 0, attribute 1 (the Assembly class attributes) made it fault with a system error.
+In safe mode the explorer
+- never probes class IDs (it uses the device's object list, or exactly the classes in the *classes* range, e.g. `1,2,4`),
+- never reads instance 0 (class attributes) and never sends Get_Attributes_All,
+- sends one request at a time with a short pause and stops at the first transport error.
+Normal mode is faster and fine for real robots.
+
 ## Browsing notes
 - Scan ranges are per device, applied immediately (no reconnect: the loaded part of the tree is re-scanned and keeps what
   you had open) and remembered in `data/profile.json`; new devices start with the ranges you used last.

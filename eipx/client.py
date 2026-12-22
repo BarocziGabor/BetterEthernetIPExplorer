@@ -84,6 +84,7 @@ class CipClient:
         self._via = proxy_simple(host, port=port, timeout=timeout)
         self._lock = threading.RLock()
         self._on_log = on_log or (lambda level, msg: None)
+        self.gentle = False             # safe mode: one request at a time, with a pause, instead of a pipelined burst
 
     # ---- connection ----------------------------------------------------
     def open(self) -> None:
@@ -127,7 +128,29 @@ class CipClient:
         return self.read_many([address])[0]
 
     def read_many(self, addresses: list[Address]) -> list[ReadResult]:
-        """Several reads, pipelined by cpppo. Raises CipError only for transport failures."""
+        """Several reads, pipelined by cpppo (one by one, with pauses, in gentle/safe mode).
+        Raises CipError only for transport failures; a scan stops at the first one."""
+        if not (self.gentle and len(addresses) > 1):
+            return self._read_batch(addresses)
+        out: list[ReadResult] = []
+        t0 = time.perf_counter()
+        for a in addresses:
+            out += self._read_batch([a], quiet=True)
+            time.sleep(0.03)
+        self._log_reads(out, t0)
+        return out
+
+    def _log_reads(self, out: list[ReadResult], t0: float) -> None:
+        if len(out) > 8:         # scans log one summary line instead
+            hits = sum(1 for r in out if r.ok)
+            self._on_log("info", f"scan {out[0].address} .. {out[-1].address}: {len(out)} reads, "
+                                 f"{hits} readable ({(time.perf_counter() - t0) * 1000:.0f} ms)")
+        else:
+            for r in out:
+                self._on_log("info" if r.ok else "debug",
+                             f"read {r.address}: {r.status_text} {len(r.data) if r.data is not None else 0} bytes ({r.elapsed_ms:.0f} ms)")
+
+    def _read_batch(self, addresses: list[Address], quiet: bool = False) -> list[ReadResult]:
         out: list[ReadResult] = []
         with self._lock:
             t0 = time.perf_counter()
@@ -139,14 +162,8 @@ class CipClient:
                     data = bytes(val) if sts in (0, 6) and val not in (None, True) else None
                     res = ReadResult(a, sts or 0, data, ms)
                     out.append(res)
-                    if len(addresses) <= 8:         # scans log one summary line instead
-                        self._on_log("info" if res.ok else "debug",
-                                     f"read {a}: {res.status_text} {len(data) if data is not None else 0} bytes "
-                                     f"({ms:.0f} ms)")
-                if len(addresses) > 8:
-                    hits = sum(1 for r in out if r.ok)
-                    self._on_log("info", f"scan {addresses[0]} .. {addresses[-1]}: {len(addresses)} reads, "
-                                         f"{hits} readable ({(time.perf_counter() - t0) * 1000:.0f} ms)")
+                if not quiet:
+                    self._log_reads(out, t0)
             except Exception as e:
                 self._drop(e)
                 self._on_log("error", f"transport error: {e}")

@@ -121,3 +121,4 @@ table.grid tfoot td { background: #f3f8f3; border-top: 2px solid var(--line); po
 .vcheck { display: inline-flex; gap: 6px; align-items: center; font-weight: 600; padding: 0 4px; border: 1px solid transparent; border-radius: 3px; }
 .vcheck.changed { background: #fff3c4; border-color: #d9a400; } .vcheck input { margin: 0; }
 label.instant { color: #b00020; font-weight: 600; } body.instant label.instant { background: #ffe0e0; padding: 1px 6px; border-radius: 3px; outline: 1px solid #b00020; }
+label.safe.on { background: #e4f3e8; outline: 1px solid var(--ok); border-radius: 3px; padding: 1px 6px; font-weight: 600; }

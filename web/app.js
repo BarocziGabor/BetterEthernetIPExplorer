@@ -135,7 +135,7 @@ function classSpecs(host, classes) {
     load: async () => {
       const r = await get(`/api/classes/${c.class_id}/instances?${hq(host)}&ranges=${rq(host, "instances")}`);
       warnStale(host, `class ${c.class_id}`, r.stale);
-      const list = [{ host, kind: "classattrs", key: `${c.class_id}/0`, icon: "ℹ️", label: "Class attributes (instance 0)", load: attrSpecs(host, c.class_id, 0) }];
+      const list = safeMode ? [] : [{ host, kind: "classattrs", key: `${c.class_id}/0`, icon: "ℹ️", label: "Class attributes (instance 0)", load: attrSpecs(host, c.class_id, 0) }];
       for (const i of r.instances) list.push({
         host, kind: "instance", key: i.key, classId: c.class_id, inst: i.instance, icon: "✏️", custom: i.label,
         label: i.label || `Instance #${i.instance}`, sub: i.label ? `#${i.instance} ${hex(i.instance)}` : hex(i.instance),
@@ -287,8 +287,10 @@ function setWritesUI() {
 let writesOn = false, lastRawHex = "", instantWrite = false;    // instantWrite: every edit is sent to the device at once
 
 /** Make the tree match the server's list of connected devices. */
+let safeMode = false;                      // server-side safe mode: no probing, no instance-0 reads
 function applyState(s) {
   defaultRanges = s.defaults;
+  safeMode = !!s.safe; $("safe-mode").checked = safeMode; document.querySelector("label.safe").classList.toggle("on", safeMode);
   const now = new Set(s.devices.map((d) => d.host));
   for (const [h, d] of [...devices]) if (!now.has(h)) { d.root.remove(); devices.delete(h); if (selectedHost === h) { selectedHost = null; selected = null; stopAuto(); $("props").innerHTML = '<p class="hint">Select a device or attribute.</p>'; } }
   for (const dev of s.devices) {
@@ -318,6 +320,12 @@ async function disconnect(host) {
 $("btn-connect").onclick = () => connect($("host").value);
 $("host").onkeydown = (e) => { if (e.key === "Enter") connect($("host").value); };
 $("btn-disconnect").onclick = () => disconnect(selectedHost);
+$("safe-mode").onchange = async (e) => {
+  try {
+    applyState(await post("/api/safe", { enabled: e.target.checked }));
+    for (const d of devices.values()) d.root.reload();          // rebuild the tree without (or with) the instance-0 nodes
+  } catch (err) { uiLog("error", err.message); e.target.checked = safeMode; }
+};
 $("allow-writes").onchange = async (e) => {
   const want = e.target.checked, host = selectedHost;
   if (!host) { e.target.checked = false; return; }

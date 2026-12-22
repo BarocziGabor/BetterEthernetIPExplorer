@@ -28,6 +28,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--decoders", default=str(HERE / "decoders"), metavar="DIR", help="your decoder folder")
     p.add_argument("--profile", default=str(HERE / "data" / "profile.json"), metavar="FILE",
                    help="where device names and decoder assignments are remembered")
+    p.add_argument("--safe", action="store_true",
+                   help="safe mode for fragile devices (e.g. a ROBOGUIDE virtual controller): no class probing, no instance-0 "
+                        "or Get_Attributes_All reads, one request at a time. Can also be switched in the UI.")
     p.add_argument("--no-browser", action="store_true", help="do not open the browser")
     a = p.parse_args(argv)
 
@@ -38,7 +41,7 @@ def main(argv: list[str] | None = None) -> int:
     decoders = Path(a.decoders)
     if FROZEN and not decoders.exists() and (RES / "decoders").is_dir():
         shutil.copytree(RES / "decoders", decoders)          # first run of the exe: start with the example decoders
-    service = ExplorerService(RES / "eipx" / "builtin_decoders", decoders, Path(a.profile))
+    service = ExplorerService(RES / "eipx" / "builtin_decoders", decoders, Path(a.profile), safe=a.safe)
     app = create_app(service, RES / "web")
     url = f"http://{a.bind}:{a.port}/"
     if not a.no_browser:
