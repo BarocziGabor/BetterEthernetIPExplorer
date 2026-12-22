@@ -66,11 +66,11 @@ Windows may ask once to allow network access, and unsigned exes can trigger Smar
 ## Safe mode (fragile devices)
 Tick **Safe mode** in the toolbar (or start with `--safe`) for devices that crash on unusual requests. A ROBOGUIDE virtual
 controller did: reading class 4, instance 0, attribute 1 (the Assembly class attributes) made it fault with a system error.
-In safe mode the explorer
-- never probes class IDs (it uses the device's object list, or exactly the classes in the *classes* range, e.g. `1,2,4`),
-- never reads instance 0 (class attributes) and never sends Get_Attributes_All,
-- sends one request at a time with a short pause and stops at the first transport error.
-Normal mode is faster and fine for real robots.
+In safe mode the explorer sends **no existence probes at all**: the tree shows exactly the classes, instances and attributes you
+typed in the scan ranges (at most 32 each, e.g. classes `1,2,4`, instances `100-102,150-152`, attributes `3`; attributes show
+"not read yet"), and the device is only asked when you select an attribute. It also never reads instance 0 or sends
+Get_Attributes_All, and sends one request at a time. (ROBOGUIDE also hung on a read of an assembly instance that does not exist,
+which a real robot answers with "path unknown".) Normal mode is faster and fine for real robots.
 
 ## Browsing notes
 - Scan ranges are per device, applied immediately (no reconnect: the loaded part of the tree is re-scanned and keeps what

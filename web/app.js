@@ -121,8 +121,8 @@ function attrSpecs(host, classId, inst) {
     const r = await get(`/api/classes/${classId}/instances/${inst}/attributes?${hq(host)}&ranges=${rq(host, "attributes")}`);
     warnStale(host, `${classId}/${inst}`, r.stale);
     return r.attributes.map((a) => ({
-      host, kind: "attr", key: a.key, classId, inst, attr: a.attribute, icon: "🟣", custom: a.label_name, defLabel: a.label, info: a.status ? a.status_text : `${a.size} bytes`,
-      label: a.label_name || a.label, sub: (a.label_name ? a.label + ", " : "") + (a.status ? a.status_text : `${a.size} bytes`),
+      host, kind: "attr", key: a.key, classId, inst, attr: a.attribute, icon: "🟣", custom: a.label_name, defLabel: a.label, info: a.unverified ? "not read yet" : a.status ? a.status_text : `${a.size} bytes`,
+      label: a.label_name || a.label, sub: (a.label_name ? a.label + ", " : "") + (a.unverified ? "not read yet" : a.status ? a.status_text : `${a.size} bytes`),
       tag: a.decoder, error: a.status !== 0,
       select: () => showAttribute(host, classId, inst, a.attribute),
     }));

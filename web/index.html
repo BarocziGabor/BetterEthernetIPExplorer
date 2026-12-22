@@ -16,7 +16,7 @@
   <button id="btn-decoders">Decoders…</button>
   <button id="btn-profile" title="Saved names and decoder assignments of the selected device">Profile…</button>
   <span class="sep"></span>
-  <label class="safe" title="For fragile devices (ROBOGUIDE virtual controllers can crash): no class probing, no class-attribute (instance 0) or Get_Attributes_All reads, requests one at a time. Set the classes range to e.g. 1,2,4."><input type="checkbox" id="safe-mode"> Safe mode</label>
+  <label class="safe" title="For fragile devices (ROBOGUIDE virtual controllers can crash): nothing is probed. Classes, instances and attributes are listed exactly as typed in the ranges (keep them short, e.g. classes 1,2,4, instances 100-102,150-152, attributes 3) and the device is only asked when you select an attribute."><input type="checkbox" id="safe-mode"> Safe mode</label>
   <label class="writes" title="Off = the explorer can only read. Turn on to enable Set_Attribute_Single writes."><input type="checkbox" id="allow-writes" disabled> Allow writes</label>
   <span id="conn-state" class="state off">not connected</span>
 </header>

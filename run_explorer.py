@@ -29,8 +29,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--profile", default=str(HERE / "data" / "profile.json"), metavar="FILE",
                    help="where device names and decoder assignments are remembered")
     p.add_argument("--safe", action="store_true",
-                   help="safe mode for fragile devices (e.g. a ROBOGUIDE virtual controller): no class probing, no instance-0 "
-                        "or Get_Attributes_All reads, one request at a time. Can also be switched in the UI.")
+                   help="safe mode for fragile devices (e.g. a ROBOGUIDE virtual controller): nothing is probed, the tree shows exactly "
+                        "the ranges you typed (keep them short) and the device is asked only when you select an attribute. Can also be switched in the UI.")
     p.add_argument("--no-browser", action="store_true", help="do not open the browser")
     a = p.parse_args(argv)
 

@@ -13,10 +13,11 @@ class AttributeInfo:
     attribute: int | None           # None = Get_Attributes_All
     status: int
     size: int
+    unverified: bool = False        # safe mode: listed from the range, never read
 
     def as_dict(self) -> dict:
         return {"attribute": self.attribute, "status": self.status, "status_text": status_name(self.status),
-                "size": self.size, "label": "All attributes" if self.attribute is None else f"Attribute #{self.attribute}"}
+                "size": self.size, "unverified": self.unverified, "label": "All attributes" if self.attribute is None else f"Attribute #{self.attribute}"}
 
 
 def parse_ranges(text: str) -> list[int]:
@@ -59,16 +60,32 @@ def list_classes(client: CipClient, probe: str = DEFAULT_CLASS_PROBE, safe: bool
     return [{"class_id": c, "name": class_name(c)} for c in sorted(set(ids))], how
 
 
-def list_instances(client: CipClient, class_id: int, candidates: list[int]) -> list[int]:
-    """Instances (from `candidates`) that exist. Instance 0 (class attributes) is not included."""
+SAFE_MAX = 32
+
+
+def _safe_list(candidates: list[int], what: str, example: str) -> list[int]:
+    if len(candidates) > SAFE_MAX:
+        raise ValueError(f"safe mode lists exactly the {what} you typed without asking the device, so keep that range short "
+                         f"(at most {SAFE_MAX}), e.g. {example}")
+    return list(candidates)
+
+
+def list_instances(client: CipClient, class_id: int, candidates: list[int], safe: bool = False) -> list[int]:
+    """Instances (from `candidates`) that exist. Instance 0 (class attributes) is not included.
+    Safe mode asks nothing: some devices (ROBOGUIDE) hang on a read of an instance that does not exist."""
+    if safe:
+        return _safe_list([c for c in candidates if c > 0], "instances", "100-102,150-152")
     res = client.read_many([Address(class_id, i, 1) for i in candidates])
     return [x.address.instance for x in res if x.ok or x.status not in NOT_THERE_STATUSES]
 
 
 def list_attributes(client: CipClient, class_id: int, instance: int, candidates: list[int], safe: bool = False) -> list[AttributeInfo]:
-    """Attributes (from `candidates`) the device answers for, plus Get_Attributes_All if it works (not in safe mode)."""
+    """Attributes (from `candidates`) the device answers for, plus Get_Attributes_All if it works.
+    Safe mode asks nothing and lists the range as typed; the attribute is read when you select it."""
+    if safe:
+        return [AttributeInfo(a, 0, 0, unverified=True) for a in _safe_list(candidates, "attributes", "3")]
     res = client.read_many([Address(class_id, instance, a) for a in candidates]
-                           + ([] if safe else [Address(class_id, instance, None)]))
+                           + [Address(class_id, instance, None)])
     return [AttributeInfo(x.address.attribute, x.status, len(x.data or b""))
             for x in res if x.ok or (x.status not in ABSENT_STATUSES and x.address.attribute is not None)]
 

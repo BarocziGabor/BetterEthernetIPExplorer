@@ -115,7 +115,7 @@ class ExplorerService:
         self.safe = enabled
         for s in self.sessions.values():
             s.client.gentle = enabled
-        self.log.add("warn" if enabled else "info", "SAFE MODE " + ("ON: no class probing, no class-attribute (instance 0) or Get_Attributes_All reads, requests one at a time" if enabled else "off"))
+        self.log.add("warn" if enabled else "info", "SAFE MODE " + ("ON: nothing is probed; classes, instances and attributes are listed exactly as typed in the ranges, the device is only asked when you select an attribute" if enabled else "off"))
         return self.state()
 
     def state(self) -> dict:
@@ -159,7 +159,7 @@ class ExplorerService:
 
     def instances(self, host: str, class_id: int, ranges: str = DEFAULT_INSTANCES) -> dict:
         cands = self._ranges(ranges)
-        found = self._call(host, lambda c: browser.list_instances(c, class_id, cands))
+        found = self._call(host, lambda c: browser.list_instances(c, class_id, cands, self.safe))
         items = []
         for i in found:
             k = f"{class_id}/{i}"
