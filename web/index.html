@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EtherNet/IP Explorer</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="toolbar">
+  <span class="brand">EtherNet/IP Explorer</span>
+  <input id="host" placeholder="device IP, e.g. 192.168.1.10" size="22" spellcheck="false">
+  <button id="btn-connect" class="primary">Connect</button>
+  <button id="btn-disconnect" disabled>Disconnect</button>
+  <button id="btn-discover" title="Broadcast ListIdentity from every network adapter">Discover</button>
+  <span class="sep"></span>
+  <button id="btn-decoders">Decoders…</button>
+  <button id="btn-profile" title="Saved names and decoder assignments of the selected device">Profile…</button>
+  <span class="sep"></span>
+  <label class="writes" title="Off = the explorer can only read. Turn on to enable Set_Attribute_Single writes."><input type="checkbox" id="allow-writes" disabled> Allow writes</label>
+  <span id="conn-state" class="state off">not connected</span>
+</header>
+<div class="toolbar scanbar">
+  <span class="dim">Scan ranges <button id="btn-help" class="mini" title="What are these?">?</button></span>
+  <label title="Only used if the device has no object list. Class IDs to try.">classes <input id="rng-class" value="1-0x4F,0x64-0xC7,0xF0-0xFF" size="24"></label>
+  <label title="Instance IDs to try when you expand a class.">instances <input id="rng-inst" value="1-16,100-200" size="12"></label>
+  <label title="Attribute IDs to try when you expand an instance.">attributes <input id="rng-attr" value="1-20" size="8"></label>
+  <button id="btn-addclass" title="Add a class the scan did not find">+ Class</button>
+</div>
+
+<main>
+  <section class="pane" id="pane-tree">
+    <h2>Devices</h2>
+    <div id="tree" class="tree" tabindex="0"></div>
+  </section>
+  <div class="splitter" id="split-v"></div>
+  <section class="pane" id="pane-props">
+    <h2>Properties</h2>
+    <div id="props"><p class="hint">Connect to a device and select an attribute.</p></div>
+  </section>
+</main>
+
+<div class="splitter h" id="split-h"></div>
+<section class="pane" id="pane-log">
+  <h2>Log <button id="btn-clearlog" class="mini">clear</button></h2>
+  <div id="log" class="log"></div>
+</section>
+
+<dialog id="dlg-help">
+  <h3>Scan ranges</h3>
+  <p>EtherNet/IP has no "list everything" command that devices reliably support, so the explorer <b>tries to read each ID</b> in a range and keeps the ones that answer.</p>
+  <ul>
+    <li><b>classes</b>: normally the device itself lists its classes (Message Router object list), and this field is ignored. It is only used as a fallback to probe class IDs.</li>
+    <li><b>instances</b>: IDs tried when you expand a class. Assembly instances like 0x66 / 0x98 are vendor-specific, hence 100-200 by default.</li>
+    <li><b>attributes</b>: IDs tried when you expand an instance.</li>
+  </ul>
+  <p>Wider ranges find more but take longer. Syntax: <code>1-16, 100-200, 0x66</code>. Instance 0 is the class's own attributes. <b>+ Class</b> adds a class by ID if you know it exists.</p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+
+<dialog id="dlg-assign">
+  <h3>Assign decoder</h3>
+  <p class="dim" id="as-target"></p>
+  <div class="row"><label>decoder <select id="as-dec"></select></label></div>
+  <div class="msg err" id="as-msg"></div>
+  <div class="row"><button id="as-ok" class="primary">Assign</button><button id="as-cancel">Cancel</button></div>
+  <p class="dim">Remembered for this device in <code>data/profile.json</code>. Create decoders under <b>Decoders…</b>.</p>
+</dialog>
+
+<dialog id="dlg-profile" class="wide">
+  <h3>Saved names and assignments: <span id="pf-host"></span></h3>
+  <p class="dim">Entries stay when a device or instance is missing; they simply do nothing until it is back. "not seen yet" = not shown in the tree this session.</p>
+  <div class="tablewrap"><table id="pf-table" class="grid"><thead><tr><th>key (class/instance/attribute)</th><th>name</th><th>decoder</th><th>status</th><th></th></tr></thead><tbody></tbody></table></div>
+  <form method="dialog" class="row"><button>Close</button></form>
+</dialog>
+
+<dialog id="dlg-discover">
+  <h3>Devices found</h3>
+  <div id="discover-list"></div>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+
+<dialog id="dlg-decoders" class="wide">
+  <h3>Custom decoders</h3>
+  <div class="row">
+    <label>file <select id="dec-file"></select></label>
+    <button id="dec-newfile">New file</button>
+    <label>decoder <select id="dec-which"></select></label>
+    <button id="dec-add">Add</button>
+    <button id="dec-del">Delete</button>
+    <span class="grow"></span>
+    <label><input type="checkbox" id="dec-json"> JSON view</label>
+    <button id="dec-reload" title="Reload all files from disk">Reload all</button>
+    <button id="dec-save" class="primary">Save file</button>
+    <form method="dialog"><button>Close</button></form>
+  </div>
+  <div id="dec-msg" class="msg"></div>
+
+  <div id="dec-form">
+    <div class="row">
+      <label>name <input id="d-name" size="34"></label>
+      <button id="d-rename" class="primary" hidden title="Saves the file; assignments follow the new name"></button>
+      <label>byte order <select id="d-order"><option>little</option><option>big</option></select></label>
+      <label title="BIT fields: which bit of a byte comes first">bit order <select id="d-bitorder"><option value="lsb">bit 0 first</option><option value="msb">bit 7 first</option></select></label>
+    </div>
+    <div id="d-matchnote" class="msg warn" hidden></div>
+    <div class="tablewrap">
+      <table id="dec-table" class="grid">
+        <thead><tr><th>#</th><th>name</th><th>type</th><th title="1, 2, 3 ... or rest">count</th><th title="empty = right after the previous field. A byte number (4) or byte.bit (2.3) to read from there">offset</th><th title="multiplier: shown = raw × scale">scale</th><th>unit</th><th title="0=idle, 1=busy">enum</th><th title="bit=label: 0=run, 3=fault">bits</th><th></th></tr></thead>
+        <tbody></tbody>
+        <tfoot id="dec-gen"></tfoot>
+      </table>
+    </div>
+    <div class="row"><button id="dec-addrow">+ Field</button><button id="dec-addskip">+ Skip bytes</button>
+      <button id="dec-bool2bit" title="BOOL takes a whole byte; BIT takes one bit (8 per byte). Converts every BOOL row.">BOOL → BIT</button>
+      <button id="dec-copy" title="Copy the table as tab-separated text (paste into Excel)">Copy table</button>
+      <span class="dim">Paste tab-separated rows from Excel into any cell. The bottom row of the table generates many fields at once.</span></div>
+    <div class="testbox">
+      <div class="row"><b>Attribute</b>
+        <select id="t-pick" title="attributes seen in the tree"></select>
+        <button id="t-use" title="the attribute selected in the tree">Use tree selection</button>
+        <label>device <select id="t-host"></select></label>
+        <label>class <input id="t-class" size="5"></label>
+        <label>instance <input id="t-inst" size="5"></label>
+        <label>attribute <input id="t-attr" size="5" title="a number, or all"></label>
+        <button id="t-assign" class="primary" title="Saves the file and remembers this decoder for that attribute">Assign decoder to this attribute</button>
+      </div>
+      <div class="row"><b>Test</b>
+        <label><input type="radio" name="t-src" value="live" checked> live values from the attribute</label>
+        <label><input type="radio" name="t-src" value="sample"> sample bytes</label>
+        <span id="t-live-ctl"><button id="t-read">Read now</button>
+          <label><input type="checkbox" id="t-auto"> auto-refresh</label>
+          <button id="t-freeze" title="Keep the current bytes as sample bytes">Copy to sample bytes</button></span>
+        <span id="t-msg" class="msg"></span>
+      </div>
+      <textarea id="t-hex" rows="2" spellcheck="false" placeholder="sample bytes in hex, e.g. 05 09 2a 06" hidden></textarea>
+      <div id="t-bits" class="bitgrid"></div>
+      <div id="dec-previewbox" class="vtree"></div>
+      <div class="dim">Assigned to (one decoder can serve many attributes):</div>
+      <div id="t-usage" class="usage"></div>
+    </div>
+  </div>
+  <textarea id="dec-text" spellcheck="false" rows="22" hidden></textarea>
+
+</dialog>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

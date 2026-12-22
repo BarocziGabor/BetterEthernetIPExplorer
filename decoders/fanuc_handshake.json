@@ -1,0 +1,410 @@
+[
+  {
+    "name": "FANUC status block (ack_seq, status, pose)",
+    "byte_order": "little",
+    "fields": [
+      {
+        "name": "ack_seq",
+        "type": "UINT"
+      },
+      {
+        "name": "status",
+        "type": "UINT",
+        "enum": {
+          "0": "done",
+          "1": "busy",
+          "2": "rejected",
+          "3": "aborted"
+        }
+      },
+      {
+        "name": "X",
+        "type": "INT",
+        "scale": 0.1,
+        "unit": "mm"
+      },
+      {
+        "name": "Y",
+        "type": "INT",
+        "scale": 0.1,
+        "unit": "mm"
+      },
+      {
+        "name": "Z",
+        "type": "INT",
+        "scale": 0.1,
+        "unit": "mm"
+      },
+      {
+        "name": "W",
+        "type": "INT",
+        "scale": 0.01,
+        "unit": "deg"
+      },
+      {
+        "name": "P",
+        "type": "INT",
+        "scale": 0.01,
+        "unit": "deg"
+      },
+      {
+        "name": "R",
+        "type": "INT",
+        "scale": 0.01,
+        "unit": "deg"
+      }
+    ]
+  },
+  {
+    "name": "FANUC command block (seq, pose, flags)",
+    "byte_order": "little",
+    "fields": [
+      {
+        "name": "seq",
+        "type": "UINT"
+      },
+      {
+        "name": "X",
+        "type": "INT",
+        "scale": 0.1,
+        "unit": "mm"
+      },
+      {
+        "name": "Y",
+        "type": "INT",
+        "scale": 0.1,
+        "unit": "mm"
+      },
+      {
+        "name": "Z",
+        "type": "INT",
+        "scale": 0.1,
+        "unit": "mm"
+      },
+      {
+        "name": "W",
+        "type": "INT",
+        "scale": 0.01,
+        "unit": "deg"
+      },
+      {
+        "name": "P",
+        "type": "INT",
+        "scale": 0.01,
+        "unit": "deg"
+      },
+      {
+        "name": "R",
+        "type": "INT",
+        "scale": 0.01,
+        "unit": "deg"
+      },
+      {
+        "name": "flags",
+        "type": "UINT"
+      }
+    ]
+  },
+  {
+    "name": "FromFanuc",
+    "byte_order": "little",
+    "fields": [
+      {
+        "name": "Command enabled",
+        "type": "BIT"
+      },
+      {
+        "name": "System ready",
+        "type": "BIT"
+      },
+      {
+        "name": "Program running",
+        "type": "BIT"
+      },
+      {
+        "name": "Program paused",
+        "type": "BIT"
+      },
+      {
+        "name": "Motion held",
+        "type": "BIT"
+      },
+      {
+        "name": "Fault",
+        "type": "BIT"
+      },
+      {
+        "name": "At perch TP enabled",
+        "type": "BIT"
+      },
+      {
+        "name": "Battery alarm",
+        "type": "BIT"
+      },
+      {
+        "name": "System Busy",
+        "type": "BIT"
+      },
+      {
+        "name": "ACK1",
+        "type": "BIT"
+      },
+      {
+        "name": "ACK2",
+        "type": "BIT"
+      },
+      {
+        "name": "ACK3",
+        "type": "BIT"
+      },
+      {
+        "name": "ACK4",
+        "type": "BIT"
+      },
+      {
+        "name": "ACK5",
+        "type": "BIT"
+      },
+      {
+        "name": "ACK6",
+        "type": "BIT"
+      },
+      {
+        "name": "ACK7",
+        "type": "BIT"
+      },
+      {
+        "name": "ACK8",
+        "type": "BIT"
+      },
+      {
+        "name": "SNACK",
+        "type": "BIT"
+      },
+      {
+        "name": "Reserved",
+        "type": "BIT"
+      },
+      {
+        "name": "Reserved",
+        "type": "BIT"
+      },
+      {
+        "name": "Reserved",
+        "type": "BIT"
+      },
+      {
+        "name": "Reserved",
+        "type": "BIT"
+      },
+      {
+        "name": "Reserved",
+        "type": "BIT"
+      },
+      {
+        "name": "Reserved",
+        "type": "BIT"
+      },
+      {
+        "name": "AUTO mode",
+        "type": "BIT"
+      },
+      {
+        "name": "T1 mode",
+        "type": "BIT"
+      },
+      {
+        "name": "T2 mode",
+        "type": "BIT"
+      },
+      {
+        "name": "E-stop",
+        "type": "BIT"
+      },
+      {
+        "name": "REMOTE",
+        "type": "BIT"
+      },
+      {
+        "name": "HOME POSITION",
+        "type": "BIT"
+      },
+      {
+        "name": "PICK_TASK_READY",
+        "type": "BIT"
+      },
+      {
+        "name": "HEARTBEAT",
+        "type": "BIT"
+      },
+      {
+        "name": "Word1",
+        "type": "WORD",
+        "offset": 8
+      },
+      {
+        "name": "Word2",
+        "type": "WORD",
+        "offset": 10
+      }
+    ]
+  },
+  {
+    "name": "New decoder",
+    "byte_order": "little",
+    "fields": [
+      {
+        "name": "field1",
+        "type": "UINT"
+      }
+    ]
+  },
+  {
+    "name": "ToFanuc",
+    "byte_order": "little",
+    "fields": [
+      {
+        "name": "*IMSTP",
+        "type": "BIT"
+      },
+      {
+        "name": "*Hold",
+        "type": "BIT"
+      },
+      {
+        "name": "*SFSPD",
+        "type": "BIT"
+      },
+      {
+        "name": "Cycle stop",
+        "type": "BIT"
+      },
+      {
+        "name": "Fault reset",
+        "type": "BIT"
+      },
+      {
+        "name": "Start",
+        "type": "BIT"
+      },
+      {
+        "name": "Home",
+        "type": "BIT"
+      },
+      {
+        "name": "Enable",
+        "type": "BIT"
+      },
+      {
+        "name": "RSR1/PNS1/STYLE1",
+        "type": "BIT"
+      },
+      {
+        "name": "RSR2/PNS2/STYLE2",
+        "type": "BIT"
+      },
+      {
+        "name": "RSR3/PNS3/STYLE3",
+        "type": "BIT"
+      },
+      {
+        "name": "RSR4/PNS4/STYLE4",
+        "type": "BIT"
+      },
+      {
+        "name": "RSR5/PNS5/STYLE5",
+        "type": "BIT"
+      },
+      {
+        "name": "RSR6/PNS6/STYLE6",
+        "type": "BIT"
+      },
+      {
+        "name": "RSR7/PNS7/STYLE7",
+        "type": "BIT"
+      },
+      {
+        "name": "RSR8/PNS8/STYLE8",
+        "type": "BIT"
+      },
+      {
+        "name": "PNS probe",
+        "type": "BIT"
+      },
+      {
+        "name": "Prod start",
+        "type": "BIT"
+      },
+      {
+        "name": "PICK_1",
+        "type": "BIT"
+      },
+      {
+        "name": "PICK_2",
+        "type": "BIT"
+      },
+      {
+        "name": "Spare",
+        "type": "BIT"
+      },
+      {
+        "name": "Spare",
+        "type": "BIT"
+      },
+      {
+        "name": "Spare",
+        "type": "BIT"
+      },
+      {
+        "name": "Spare",
+        "type": "BIT"
+      },
+      {
+        "name": "OVERRIDE_BIT_1",
+        "type": "BIT"
+      },
+      {
+        "name": "OVERRIDE_BIT_2",
+        "type": "BIT"
+      },
+      {
+        "name": "Spare",
+        "type": "BIT"
+      },
+      {
+        "name": "Spare",
+        "type": "BIT"
+      },
+      {
+        "name": "Spare",
+        "type": "BIT"
+      },
+      {
+        "name": "Spare",
+        "type": "BIT"
+      },
+      {
+        "name": "Spare",
+        "type": "BIT"
+      },
+      {
+        "name": "Spare",
+        "type": "BIT"
+      },
+      {
+        "name": "REMOTE ON",
+        "type": "BIT"
+      },
+      {
+        "name": "Word1",
+        "type": "WORD",
+        "offset": 8
+      },
+      {
+        "name": "Word2",
+        "type": "WORD",
+        "offset": 10
+      }
+    ]
+  }
+]

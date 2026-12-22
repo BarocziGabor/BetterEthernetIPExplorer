@@ -1,0 +1,52 @@
+[
+  {
+    "name": "Identity: Get_Attributes_All",
+    "match": {"class": 1, "all": true},
+    "fields": [
+      {"name": "vendor_id", "type": "UINT"},
+      {"name": "device_type", "type": "UINT"},
+      {"name": "product_code", "type": "UINT"},
+      {"name": "revision_major", "type": "USINT"},
+      {"name": "revision_minor", "type": "USINT"},
+      {"name": "status", "type": "WORD"},
+      {"name": "serial_number", "type": "UDINT"},
+      {"name": "product_name", "type": "SHORT_STRING"}
+    ]
+  },
+  {"name": "Identity: Vendor ID", "match": {"class": 1, "instance": 1, "attribute": 1}, "fields": [{"name": "vendor_id", "type": "UINT"}]},
+  {"name": "Identity: Device Type", "match": {"class": 1, "instance": 1, "attribute": 2}, "fields": [{"name": "device_type", "type": "UINT"}]},
+  {"name": "Identity: Product Code", "match": {"class": 1, "instance": 1, "attribute": 3}, "fields": [{"name": "product_code", "type": "UINT"}]},
+  {"name": "Identity: Revision", "match": {"class": 1, "instance": 1, "attribute": 4}, "fields": [{"name": "major", "type": "USINT"}, {"name": "minor", "type": "USINT"}]},
+  {"name": "Identity: Status", "match": {"class": 1, "instance": 1, "attribute": 5}, "fields": [{"name": "status", "type": "WORD", "bits": {"0": "owned", "2": "configured", "8": "minor recoverable fault", "9": "minor unrecoverable fault", "10": "major recoverable fault", "11": "major unrecoverable fault"}}]},
+  {"name": "Identity: Serial Number", "match": {"class": 1, "instance": 1, "attribute": 6}, "fields": [{"name": "serial_number", "type": "UDINT"}]},
+  {"name": "Identity: Product Name", "match": {"class": 1, "instance": 1, "attribute": 7}, "fields": [{"name": "product_name", "type": "SHORT_STRING"}]},
+  {
+    "name": "Message Router: Object List",
+    "match": {"class": 2, "instance": 1, "attribute": 1},
+    "fields": [{"name": "count", "type": "UINT"}, {"name": "classes", "type": "UINT", "count": "rest"}]
+  },
+  {
+    "name": "Assembly: data as UINT words",
+    "match": {"class": 4, "attribute": 3},
+    "fields": [{"name": "UINT", "type": "UINT", "count": "rest"}]
+  },
+  {
+    "name": "TCP/IP Interface: Interface Configuration",
+    "match": {"class": 245, "instance": 1, "attribute": 5},
+    "fields": [
+      {"name": "ip_address", "type": "IPADDR"}, {"name": "network_mask", "type": "IPADDR"},
+      {"name": "gateway", "type": "IPADDR"}, {"name": "name_server", "type": "IPADDR"},
+      {"name": "name_server_2", "type": "IPADDR"}, {"name": "domain_name", "type": "STRING"}
+    ]
+  },
+  {
+    "name": "Ethernet Link: Interface Speed",
+    "match": {"class": 246, "attribute": 1},
+    "fields": [{"name": "speed_mbit", "type": "UDINT"}]
+  },
+  {
+    "name": "Ethernet Link: MAC Address",
+    "match": {"class": 246, "attribute": 3},
+    "fields": [{"name": "mac", "type": "MAC"}]
+  }
+]

@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+env/
+*.egg-info/
+
+# Your own saved names, decoder assignments and scan ranges (device IPs): stays on your machine
+data/profile.json
+data/*.bad
+data/*.tmp
+data/test_profile.json
+
+# Editors / tools
+.claude/
+.vscode/
+.idea/
+*.log
